@@ -686,7 +686,9 @@ An authorized reviewer decides the outcome, and the decision is written to an ap
 
 ### 9.4 Grader walkthrough with the sample documents
 
-Start from a clean database. Run `.\.venv\Scripts\python.exe -m mattertrace.seed --reset`, then start the app (Section 2.1). Log in as **`pat`** / `demo123` and upload each file from `sample_docs/` on the **Upload** page, choosing any source type. Then open it from the **Review queue**.
+Start from a clean database. Run `.\.venv\Scripts\python.exe -m mattertrace.seed --reset`, then start the app (Section 2.1). For each file, use the **Upload** page with any source type, then open the document from the **Review queue**.
+
+**Step 1: files 01–08 as Pat.** Log in as **`pat`** / `demo123` and upload files 01 to 08.
 
 <div class="walk" markdown="1">
 
@@ -700,7 +702,16 @@ Start from a clean database. Run `.\.venv\Scripts\python.exe -m mattertrace.seed
 | 6 | `06_scanned_image_only.pdf` | Processing Failed (no text layer), with retry and manual-assignment options |
 | 7 | `07_corrupted_file.pdf` | Processing Failed (damaged file), with retry and manual-assignment options |
 | 8 | `08_okafor_insurer_letter_revised.txt` | Needs Review with a "Possible duplicate / other version" warning |
-| 9 | `09_lindqvist_pt_note_followup.txt` | No candidate for Pat, who cannot access MT-1003. Uploaded by `riley`, it gives MT-1003. |
+
+</div>
+
+<div class="walk keep" markdown="1">
+
+**Step 2: file 09 as Riley.** Log out, log in as **`riley`** / `demo123`, and upload file 09. This file belongs to matter MT-1003, which only Riley may access. It shows that matching is limited by matter: the matcher only considers matters the uploading user is allowed to see.
+
+| # | Sample file | Expected result |
+|---|---|---|
+| 9 | `09_lindqvist_pt_note_followup.txt` | As `riley`: Candidate Ready, MT-1003, High. (If Pat uploads the same file, it goes to Needs Review with no candidate, because Pat cannot access MT-1003.) |
 
 </div>
 
