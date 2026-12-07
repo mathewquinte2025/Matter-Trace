@@ -132,6 +132,8 @@ Exact versions are pinned in [`requirements.txt`](requirements.txt). No cloud se
 
 ## 5. Installation (Windows / PowerShell)
 
+> **Windows users: clone into a short folder path**, for example `C:\Users\<name>\Matter-Trace`. Some Streamlit package files are deeply nested. In a very long folder path, `pip install` can fail because of the Windows 260-character path limit.
+
 ```powershell
 git clone https://github.com/mathewquinte2025/Matter-Trace.git
 cd Matter-Trace

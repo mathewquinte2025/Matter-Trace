@@ -2,25 +2,26 @@
 title: "MatterTrace — Final Solution Design Report"
 author: "Mathew Quintero"
 course: "CEN 4010 — Principles of Software Engineering"
-date: "November 2026"
+date: "December 2026"
 ---
 
 <div class="cover" markdown="1">
 
 <p class="cover-course">CEN 4010 — Principles of Software Engineering</p>
-<p class="cover-kind">Final Project</p>
+<p class="cover-kind">Final Project · Solution Design Report</p>
 
-# Final Solution Design Report
+# MatterTrace
 
-<p class="cover-title">MatterTrace</p>
 <p class="cover-subtitle">Source-Traceable Document Intake &amp; Matter Association Assistant</p>
 
-<p class="cover-meta">Author: Mathew Quintero<br>
-Course: CEN 4010 — Principles of Software Engineering<br>
-November 2026<br>
-Repository: <a href="https://github.com/mathewquinte2025/Matter-Trace">github.com/mathewquinte2025/Matter-Trace</a></p>
+<table class="cover-table">
+<tr><td>Author</td><td>Mathew Quintero</td></tr>
+<tr><td>Date</td><td>December 2026</td></tr>
+<tr><td>GitHub repository</td><td><a href="https://github.com/mathewquinte2025/Matter-Trace">https://github.com/mathewquinte2025/Matter-Trace</a></td></tr>
+<tr><td>Running prototype</td><td>Local application with step-by-step run instructions (Section 2). There is no hosted deployment.</td></tr>
+</table>
 
-<p class="cover-note">Local classroom prototype built with synthetic data only.<br>Not production-ready legal software.</p>
+<p class="cover-note">Local classroom prototype built with synthetic data only. Not production-ready legal software.</p>
 
 </div>
 
@@ -28,330 +29,383 @@ Repository: <a href="https://github.com/mathewquinte2025/Matter-Trace">github.co
 
 ## Contents
 
-1. Executive Summary
-2. Problem Definition and Stakeholder Need
-3. Project Scope, Goals, and Exclusions
-4. Functional and Nonfunctional Requirements
-5. System Models and Workflow
-6. Solution Architecture and Technology Choices
-7. Implementation Details and Actual Features
-8. Testing and Validation
-9. Security, Privacy, Source Traceability, and Human Oversight
-10. Known Limitations and Future Improvements
-11. Generative AI Usage Disclosure
-12. Conclusion
-13. References
+<ol class="toc-list">
+<li><span class="toc-t">1. Link to GitHub Repository</span><span class="pg" data-h="1. Link to GitHub Repository"></span></li>
+<li><span class="toc-t">2. Link to Running Prototype or Live Demonstration</span><span class="pg" data-h="2. Link to Running Prototype or Live Demonstration"></span></li>
+<li><span class="toc-t">3. Problem Scenario</span><span class="pg" data-h="3. Problem Scenario"></span></li>
+<li><span class="toc-t">4. Solution Architecture</span><span class="pg" data-h="4. Solution Architecture"></span></li>
+<li class="toc-sub"><span class="toc-t">Figure 1. Architecture · Figure 2. End-to-end workflow</span><span class="pg" data-h="Figure 1."></span></li>
+<li><span class="toc-t">5. Requirement Analysis</span><span class="pg" data-h="5. Requirement Analysis"></span></li>
+<li><span class="toc-t">6. Solution Design</span><span class="pg" data-h="6. Solution Design"></span></li>
+<li><span class="toc-t">7. Implementation Process</span><span class="pg" data-h="7. Implementation Process"></span></li>
+<li><span class="toc-t">8. Validation Evidence</span><span class="pg" data-h="8. Validation Evidence"></span></li>
+<li><span class="toc-t">9. How Does the System Work?</span><span class="pg" data-h="9. How Does the System Work?"></span></li>
+<li class="toc-gap"><span class="toc-t">10. Limitations and Future Improvements</span><span class="pg" data-h="10. Limitations and Future Improvements"></span></li>
+<li><span class="toc-t">11. Generative AI Usage Disclosure</span><span class="pg" data-h="11. Generative AI Usage Disclosure"></span></li>
+<li><span class="toc-t">12. Conclusion</span><span class="pg" data-h="12. Conclusion"></span></li>
+<li><span class="toc-t">13. References</span><span class="pg" data-h="13. References"></span></li>
+<li><span class="toc-t">Appendix A. Automated Test Inventory</span><span class="pg" data-h="Appendix A. Automated Test Inventory"></span></li>
+</ol>
 
-Appendix A. Automated Test Inventory
+<p class="toc-note">Sections 1–9 follow the order required by the final project instructions. Sections 10–13 and Appendix A are supporting material.</p>
+
+<div class="brief" markdown="1">
+
+**MatterTrace in brief**
+
+- **Problem.** A personal-injury law office must decide which matter each incoming document belongs to and whether it duplicates or conflicts with a record already on file.
+- **Solution.** A local web application that registers each PDF or TXT document and suggests candidate matters with the exact source passages behind them. It also warns about duplicates and conflicts and sends everything to an authorized person for a recorded decision.
+- **How it matches.** Matching is deterministic and rule-based. The AI service is a replaceable interface with a **stub** implementation, and no real AI provider is connected.
+- **Evidence.** All **52 automated tests pass**. The author also ran three manual tests in the browser.
+- **Boundaries.** It is a classroom prototype that uses synthetic data, runs locally and has no OCR, no encryption at rest and no real AI.
 
 </div>
 
-## 1. Executive Summary
+</div>
 
-Personal-injury law offices receive documents through many channels, including client uploads, email, mail, provider portals, insurers and courts. For each one, staff must decide:
+## 1. Link to GitHub Repository
 
-- which matter it belongs to
-- where it came from
-- whether it duplicates, replaces or conflicts with a record already on file
+**Repository:** <https://github.com/mathewquinte2025/Matter-Trace>
 
-The course-provided Injure Law Office scenario identifies two related problems: documents that are hard to associate with the correct matter, and duplicate or superseded versions of documents.
+The repository contains everything needed to install, run and test the prototype.
 
-**MatterTrace** is a bounded decision-support tool for litigation paralegals and supervising attorneys. This report describes the final prototype that was built from the requirements in Assignment 1 and the architecture in Assignment 2. The prototype does the following:
+| Item | Location in the repository | Purpose |
+|---|---|---|
+| README | `README.md` | Purpose, features, architecture, setup, run and test instructions, demo accounts, sample documents |
+| License | `LICENSE` | MIT License |
+| Contributing guide | `CONTRIBUTING.md` | How to report issues and propose changes, and the project rules every change must keep |
+| User interface | `app.py` | Streamlit pages: Login, Upload, Review queue, Audit log |
+| Service modules | `mattertrace/` | Intake, extraction, matching, AI interface (stub), duplicate checks, pipeline, review, authorization, audit, database, seed data |
+| Configuration | `requirements.txt`, `pytest.ini`, `mattertrace/config.py` | Pinned dependency versions, test settings, and settings that environment variables can override |
+| Automated tests | `tests/` | 52 pytest tests in five files, plus shared fixtures in `conftest.py` |
+| Sample documents | `sample_docs/` | Nine synthetic PDF and TXT files, each demonstrating one scenario |
+| This report | `MatterTrace_Final_Solution_Design_Report.md` and `.pdf` | Final solution design report |
 
-1. registers each uploaded PDF or TXT file and stores the original unchanged
-2. extracts its text by page or paragraph
-3. suggests up to three candidate matters, each with the exact source passages that support it
-4. warns about exact duplicates, possible conflicts and possible other versions
-5. sends every result to an authorized human for review
-6. records every decision in an append-only audit history
+The local database and stored uploads (`data/`) are created when the app first runs, and `.gitignore` keeps them out of the repository.
 
-**What the prototype is and is not.** Matter suggestions come from a deterministic, rule-based matcher. The AI part of the architecture is a replaceable interface with a stub implementation that returns no suggestions. No real AI provider is connected, so MatterTrace should not be described as an AI-powered system. The system never confirms a matter association by itself, and it never deletes, merges or replaces a document. All final decisions remain with authorized humans.
+## 2. Link to Running Prototype or Live Demonstration
 
-**Results.** The prototype is a working local Streamlit application written in Python with a SQLite database.
+**There is no hosted deployment or public demonstration link.** MatterTrace is a local application. A grader runs it from the GitHub repository using the steps below.
 
-- All 10 functional requirements (FR-01 to FR-10) are implemented and covered by automated tests.
-- Of the 11 nonfunctional requirements:
-  - 8 are implemented and tested.
-  - NFR-01 (privacy) is met by design: the data is synthetic and access is restricted by matter.
-  - NFR-05 (readability) and NFR-10 (failure handling) are only partly met.
-- The final automated suite has 52 tests, and all 52 pass.
-- In the documented test environment, a 20-page synthetic PDF was ready for review in about 0.1 seconds. This is well within the 2-minute target, but it reflects rule-based matching only.
+**Verification.** These commands match the repository's `README.md`. On 6 December 2026 they were run on a fresh clone of the GitHub repository. The dependencies installed, pytest reported **52 passed**, the demo-data reset completed, and the Streamlit server started and answered its health check with "ok".
 
-The prototype uses only synthetic sample documents and runs locally. It is a classroom prototype, not production-ready legal software. Its main limitations are:
+**Requirements.** Python 3.11 or later (tested with 3.13.7 on Windows 11) and Git. No cloud account, API key or database server is needed.
 
-- no real AI provider
-- no OCR
-- no encryption at rest
-- no usability walkthrough
-- no validation by a real stakeholder
+### 2.1 Set up, run and test (Windows PowerShell)
 
-## 2. Problem Definition and Stakeholder Need
+```powershell
+# 1. Get the code and install the pinned dependencies
+git clone https://github.com/mathewquinte2025/Matter-Trace.git
+cd Matter-Trace
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-### 2.1 Operating context
+# 2. Run the automated tests (expected result: 52 passed)
+.\.venv\Scripts\python.exe -m pytest -v
 
-The operating context is a personal-injury law office. Once a matter is accepted, paralegals and attorneys coordinate client communication, incident evidence, medical records and bills, insurance correspondence and court documents.
+# 3. Start the prototype, then open http://localhost:8501
+.\.venv\Scripts\python.exe -m streamlit run app.py
 
-When a new document arrives, a staff member currently has to:
+# Optional: reset the demo data to a clean state (stop the app first)
+.\.venv\Scripts\python.exe -m mattertrace.seed --reset
+```
+
+The commands call the virtual environment's Python directly, so activating the environment is not needed. On the first run, the app creates `data/mattertrace.db` and `data/originals/` and loads the synthetic users, matters and existing records.
+
+**Windows path length.** Clone into a short folder path, such as `C:\Users\<name>\Matter-Trace`. Some Streamlit package files are deeply nested, and during verification the install failed in a very long folder path because of Windows' 260-character path limit. It succeeded in a short path.
+
+### 2.2 Demo accounts
+
+All accounts use the password **`demo123`**. These credentials exist only for the synthetic demonstration data.
+
+| Username | Role | Matters | Can do |
+|---|---|---|---|
+| `pat` | Paralegal | MT-1001, MT-1002, MT-1004 | Upload, review |
+| `riley` | Paralegal | MT-1003 | Upload, review |
+| `avery` | Supervising attorney | All | Upload, review, resolve escalations, view the full audit log |
+| `casey` | Intake clerk | All | Upload only |
+
+Section 9.4 gives a step-by-step walkthrough of the main workflow using the sample documents. Section 7.5 lists optional settings.
+
+## 3. Problem Scenario
+
+### 3.1 Operating context
+
+The scenario is the course-provided **Injure Law Office**, a personal-injury practice. Its paralegals and attorneys handle client communication, incident evidence, medical records and bills, insurance correspondence and court documents.
+
+Documents arrive through client uploads, email, mail, provider portals, insurers and courts. For each new document, a staff member has to:
 
 - identify the document and its source
 - decide which matter it belongs to
-- record its metadata
-- compare it with records already on file to see whether it is a duplicate, a newer version or a conflicting record
+- check whether it duplicates, replaces or conflicts with a record already on file
 
-Inconsistent naming, incomplete metadata, similar client names and poor scans all make this harder.
+Inconsistent file names, incomplete metadata, similar client names and poor scans make this harder.
 
-### 2.2 Problem trigger and impact
+### 3.2 Problem trigger and impact
 
 **Trigger.** A new document arrives that must be associated with an existing matter and checked against relevant records.
 
-**Impact.** The course scenario describes three consequences:
+**Impact.** The scenario describes three consequences:
 
-- information can be filed under the wrong matter
-- duplicate or superseded versions can be used by mistake
-- missing source details can make later review difficult
+- information filed under the wrong matter
+- duplicate or superseded versions used by mistake
+- missing source details that make later review difficult
 
-How often these problems occur, how much time they cost and how serious they are in a real office has **not** been independently established.
+How often this happens, and what it costs a real office, has **not** been independently established.
 
-### 2.3 Stakeholders
+### 3.3 Stakeholders
 
 | Stakeholder | Goal | Role in the prototype |
 |---|---|---|
-| Litigation paralegal (primary user) | Route incoming documents to the right matter, catch duplicates, and keep the source of each document | Demo users `pat` and `riley`: upload and review documents for their own matters |
-| Supervising attorney | Keep authority over consequential decisions and handle escalations | Demo user `avery`: reviews all matters, resolves escalations, reads the full audit log |
-| Office records custodian / manager | Make sure documents are stored correctly and seen only by authorized staff | Not a separate role. Matter access is seeded in the database. |
-| Intake staff | Register incoming documents | Demo user `casey`: can upload but cannot review. This role was added during implementation to test role-based limits. |
+| Litigation paralegal (primary user) | Route documents to the right matter, catch duplicates, keep each document's source | Demo users `pat` and `riley` upload and review documents for their own matters |
+| Supervising attorney | Keep authority over consequential decisions and handle escalations | Demo user `avery` reviews all matters, resolves escalations and reads the full audit log |
+| Intake staff | Register incoming documents | Demo user `casey` can upload but cannot review. This role was added during implementation to test role limits. |
+| Office records custodian / manager | Make sure documents are stored correctly and seen only by authorized staff | Not a separate role. Matter access is set in the seed data. |
 | Client (indirect) | Benefits from accurate handling | No direct access |
-| MatterTrace system | Produces suggestions and warnings | Has no authority to confirm, delete, merge or make legal decisions |
 
-### 2.4 Proof of demand
+### 3.4 Evidence of need
 
-The target users and their workflow come from the course-provided Injure Law Office scenario. **No interview, email, letter or other evidence from a practicing paralegal or attorney has been collected.** Both earlier reports stated this, and it is still true for the final project.
+The users and workflow come from the course scenario. **No interviews or other evidence from practicing paralegals or attorneys were collected**, as both earlier assignments also stated. Answering several questions would still need a real discovery conversation:
 
-A real discovery conversation would still be needed to answer several questions:
-
-- how staff actually identify the correct matter
+- how staff identify the correct matter today
 - how often errors and duplicates occur
 - what evidence would make staff trust a suggestion
-- what response time and confidence threshold would be acceptable
 
-## 3. Project Scope, Goals, and Exclusions
+## 4. Solution Architecture
 
-### 3.1 Goals
-
-1. Reduce repetitive manual matter sorting and duplicate checking.
-2. Make every suggestion traceable to a specific page, paragraph or metadata field.
-3. Keep human authority: nothing becomes a confirmed matter record without an explicit, authorized human action.
-4. Keep a complete, append-only history of suggestions, decisions and access attempts.
-5. Handle failures (unreadable files, low confidence, service errors) visibly and never report them as success.
-
-### 3.2 In scope
-
-The bounded workflow from Assignments 1 and 2 is:
+MatterTrace supports one bounded workflow:
 
 **incoming document → registration → text extraction → candidate matter suggestion → duplicate/conflict check → human review → recorded decision and audit history**
 
-### 3.3 Exclusions
+Assignment 2 defined 11 logical components and allowed them to run as modules in a single application. The prototype follows that design. It is one local Streamlit application on top of plain Python service modules, with a SQLite database and a folder of stored original files.
 
-These items were out of scope in the original reports and remain out of scope:
+### 4.1 Architecture
 
-- legal analysis and legal strategy
+<figure class="diagram">
+<svg viewBox="0 0 700 500" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Calibri, Arial, sans-serif" role="img" aria-label="MatterTrace architecture: browser users, Streamlit presentation layer, Python service layer, SQLite and originals storage">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1D3B3A"/></marker></defs>
+<rect x="170" y="6" width="360" height="52" rx="8" fill="#F6ECD9" stroke="#B9822B"/>
+<text x="350" y="27" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E2B2A">Users in a web browser (localhost:8501)</text>
+<text x="350" y="46" text-anchor="middle" font-size="11.5" fill="#3D4B49">Paralegal · Supervising attorney · Intake clerk</text>
+<line x1="350" y1="58" x2="350" y2="80" stroke="#1D3B3A" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="10" y="82" width="680" height="78" rx="10" fill="#EEF3F1" stroke="#9FB8B2"/>
+<text x="24" y="102" font-size="11" font-weight="700" fill="#9A6A1E" letter-spacing="0.5">PRESENTATION LAYER</text>
+<text x="24" y="122" font-size="14" font-weight="700" fill="#1D3B3A">app.py — Streamlit user interface</text>
+<rect x="24" y="130" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#9FB8B2"/><text x="59" y="145" text-anchor="middle" font-size="11.5" fill="#1E2B2A">Login</text>
+<rect x="102" y="130" width="74" height="22" rx="11" fill="#FFFFFF" stroke="#9FB8B2"/><text x="139" y="145" text-anchor="middle" font-size="11.5" fill="#1E2B2A">Upload</text>
+<rect x="184" y="130" width="106" height="22" rx="11" fill="#FFFFFF" stroke="#9FB8B2"/><text x="237" y="145" text-anchor="middle" font-size="11.5" fill="#1E2B2A">Review queue</text>
+<rect x="298" y="130" width="168" height="22" rx="11" fill="#FFFFFF" stroke="#9FB8B2"/><text x="382" y="145" text-anchor="middle" font-size="11.5" fill="#1E2B2A">Audit log (attorney only)</text>
+<text x="676" y="145" text-anchor="end" font-size="11" font-style="italic" fill="#55666A">shows only actions the user may take</text>
+<line x1="350" y1="160" x2="350" y2="184" stroke="#1D3B3A" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="360" y="177" font-size="11" font-style="italic" fill="#55666A">every call passes the authenticated session</text>
+<rect x="10" y="186" width="680" height="196" rx="10" fill="#FFFFFF" stroke="#1D3B3A" stroke-width="1.5"/>
+<text x="24" y="206" font-size="11" font-weight="700" fill="#9A6A1E" letter-spacing="0.5">SERVICE LAYER — mattertrace/ (plain Python modules)</text>
+<text x="676" y="206" text-anchor="end" font-size="11" font-style="italic" fill="#55666A">permissions and status rules enforced here</text>
+<g font-size="11" fill="#1E2B2A" text-anchor="middle">
+<rect x="24" y="218" width="155" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="101.5" y="236" font-family="Consolas, monospace" font-size="11" fill="#55666A">auth.py</text><text x="101.5" y="256" font-size="12.5" font-weight="700">Access control</text><text x="101.5" y="274">roles + matter scope</text>
+<rect x="189" y="218" width="155" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="266.5" y="236" font-family="Consolas, monospace" font-size="11" fill="#55666A">intake.py</text><text x="266.5" y="256" font-size="12.5" font-weight="700">Intake</text><text x="266.5" y="274">validates, stores original</text>
+<rect x="354" y="218" width="155" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="431.5" y="236" font-family="Consolas, monospace" font-size="11" fill="#55666A">extraction.py</text><text x="431.5" y="256" font-size="12.5" font-weight="700">Text extraction</text><text x="431.5" y="274">per page / paragraph</text>
+<rect x="519" y="218" width="155" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="596.5" y="236" font-family="Consolas, monospace" font-size="11" fill="#55666A">pipeline.py</text><text x="596.5" y="256" font-size="12.5" font-weight="700">Pipeline</text><text x="596.5" y="274">orchestration, status, retry</text>
+<rect x="24" y="298" width="122" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="85" y="316" font-family="Consolas, monospace" font-size="11" fill="#55666A">matching.py</text><text x="85" y="336" font-size="12.5" font-weight="700">Matcher (rules)</text><text x="85" y="354">5 weighted signals</text>
+<rect x="156" y="298" width="122" height="70" rx="7" fill="#FFFFFF" stroke="#B9822B" stroke-dasharray="5 3" stroke-width="1.4"/><text x="217" y="316" font-family="Consolas, monospace" font-size="11" fill="#55666A">ai_service.py</text><text x="217" y="336" font-size="12.5" font-weight="700">AI interface</text><text x="217" y="354" fill="#9A6A1E">stub, no provider</text>
+<rect x="288" y="298" width="122" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="349" y="316" font-family="Consolas, monospace" font-size="11" fill="#55666A">duplicates.py</text><text x="349" y="336" font-size="12.5" font-weight="700">Duplicate check</text><text x="349" y="354">warnings only</text>
+<rect x="420" y="298" width="122" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="481" y="316" font-family="Consolas, monospace" font-size="11" fill="#55666A">review.py</text><text x="481" y="336" font-size="12.5" font-weight="700">Review</text><text x="481" y="354">decisions + rules</text>
+<rect x="552" y="298" width="122" height="70" rx="7" fill="#EEF3F1" stroke="#9FB8B2"/><text x="613" y="316" font-family="Consolas, monospace" font-size="11" fill="#55666A">audit.py</text><text x="613" y="336" font-size="12.5" font-weight="700">Audit</text><text x="613" y="354">append-only events</text>
+</g>
+<line x1="350" y1="382" x2="350" y2="406" stroke="#1D3B3A" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="360" y="399" font-size="11" font-style="italic" fill="#55666A">db.py · sqlite3 and local files</text>
+<rect x="10" y="408" width="410" height="86" rx="10" fill="#1D3B3A"/>
+<text x="26" y="432" font-size="11" font-weight="700" fill="#E0C48F" letter-spacing="0.5">STORAGE</text>
+<text x="26" y="452" font-size="13.5" font-weight="700" fill="#FFFFFF">data/mattertrace.db — SQLite database</text>
+<text x="26" y="470" font-size="11" fill="#CFE3DD">documents · candidates · warnings · decisions · audit</text>
+<text x="26" y="486" font-size="11" fill="#CFE3DD">Triggers: append-only history, no document deletion</text>
+<rect x="430" y="408" width="260" height="86" rx="10" fill="#2E5753"/>
+<text x="446" y="452" font-size="13.5" font-weight="700" fill="#FFFFFF">data/originals/</text>
+<text x="446" y="470" font-size="11" fill="#CFE3DD">original files, written once</text>
+<text x="446" y="486" font-size="11" fill="#CFE3DD">named by stable DOC- ID</text>
+</svg>
+<figcaption><strong>Figure 1. MatterTrace architecture.</strong> One local application in three layers. The AI interface (dashed) has only a stub implementation. No cloud services or external APIs are used.</figcaption>
+</figure>
+
+- **Presentation layer.** `app.py` shows the pages and only calls service functions. Hiding a button is never the security control.
+- **Service layer.** Every function receives the authenticated session and re-checks the user's role, matter access and the allowed status change before it acts.
+- **Storage layer.** SQLite triggers make the audit and decision history append-only, block document deletion and prevent changes to identity fields, even if the application code tried to.
+
+### 4.2 End-to-end workflow
+
+<figure class="diagram">
+<svg viewBox="0 0 700 618" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Calibri, Arial, sans-serif" role="img" aria-label="MatterTrace workflow from upload to recorded human decision, with exception branches">
+<defs>
+<marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1D3B3A"/></marker>
+<marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A64B2F"/></marker>
+</defs>
+<g font-size="11.5" fill="#1E2B2A">
+<rect x="20" y="8" width="330" height="54" rx="8" fill="#EEF3F1" stroke="#9FB8B2"/><text x="34" y="30" font-size="13.5" font-weight="700" fill="#1D3B3A">1  Upload</text><text x="34" y="49">PDF/TXT up to 10 MB + source type</text>
+<rect x="20" y="86" width="330" height="54" rx="8" fill="#EEF3F1" stroke="#9FB8B2"/><text x="34" y="108" font-size="13.5" font-weight="700" fill="#1D3B3A">2  Register</text><text x="34" y="127">DOC- ID + SHA-256; original stored once</text>
+<rect x="20" y="164" width="330" height="54" rx="8" fill="#EEF3F1" stroke="#9FB8B2"/><text x="34" y="186" font-size="13.5" font-weight="700" fill="#1D3B3A">3  Extract text</text><text x="34" y="205">One segment per PDF page or TXT paragraph</text>
+<rect x="20" y="242" width="330" height="54" rx="8" fill="#EEF3F1" stroke="#9FB8B2"/><text x="34" y="264" font-size="13.5" font-weight="700" fill="#1D3B3A">4  Suggest matters</text><text x="34" y="283">Rules score permitted matters; AI stub checked</text>
+<rect x="20" y="320" width="330" height="54" rx="8" fill="#EEF3F1" stroke="#9FB8B2"/><text x="34" y="342" font-size="13.5" font-weight="700" fill="#1D3B3A">5  Check duplicates</text><text x="34" y="361">Compare with documents the user may see</text>
+<rect x="20" y="398" width="160" height="54" rx="8" fill="#CFE3DD" stroke="#7FA89E"/><text x="100" y="420" text-anchor="middle" font-size="13" font-weight="700" fill="#1D3B3A">Candidate Ready</text><text x="100" y="439" text-anchor="middle" font-size="11">clear single best match</text>
+<rect x="190" y="398" width="160" height="54" rx="8" fill="#F6ECD9" stroke="#B9822B"/><text x="270" y="420" text-anchor="middle" font-size="13" font-weight="700" fill="#7A5416">Needs Review</text><text x="270" y="439" text-anchor="middle" font-size="11">low score · tie · warning</text>
+<rect x="20" y="476" width="330" height="54" rx="8" fill="#FFFFFF" stroke="#B9822B" stroke-width="2"/><text x="34" y="498" font-size="13.5" font-weight="700" fill="#1D3B3A">6  Human review</text><text x="34" y="517">Confirm · Correct · Reject · Escalate</text>
+<rect x="20" y="554" width="330" height="54" rx="8" fill="#1D3B3A"/><text x="34" y="576" font-size="13.5" font-weight="700" fill="#FFFFFF">7  Decision recorded</text><text x="34" y="595" fill="#CFE3DD">Append-only decision + audit event</text>
+</g>
+<g stroke="#1D3B3A" stroke-width="1.6">
+<line x1="185" y1="62" x2="185" y2="84" marker-end="url(#b1)"/>
+<line x1="185" y1="140" x2="185" y2="162" marker-end="url(#b1)"/>
+<line x1="185" y1="218" x2="185" y2="240" marker-end="url(#b1)"/>
+<line x1="185" y1="296" x2="185" y2="318" marker-end="url(#b1)"/>
+<line x1="100" y1="374" x2="100" y2="396" marker-end="url(#b1)"/>
+<line x1="270" y1="374" x2="270" y2="396" marker-end="url(#b1)"/>
+<line x1="100" y1="452" x2="100" y2="474" marker-end="url(#b1)"/>
+<line x1="270" y1="452" x2="270" y2="474" marker-end="url(#b1)"/>
+<line x1="185" y1="530" x2="185" y2="552" marker-end="url(#b1)"/>
+</g>
+<g font-size="11.5" fill="#1E2B2A">
+<rect x="410" y="8" width="270" height="54" rx="8" fill="#F8E6DF" stroke="#A64B2F"/><text x="424" y="30" font-size="13" font-weight="700" fill="#A64B2F">Upload rejected</text><text x="424" y="49">Clear message, attempt logged, nothing stored</text>
+<rect x="410" y="164" width="270" height="54" rx="8" fill="#F8E6DF" stroke="#A64B2F"/><text x="424" y="186" font-size="13" font-weight="700" fill="#A64B2F">Processing Failed</text><text x="424" y="205">Reason shown; retry or assign manually</text>
+<rect x="410" y="242" width="270" height="54" rx="8" fill="#F8E6DF" stroke="#A64B2F"/><text x="424" y="264" font-size="13" font-weight="700" fill="#A64B2F">AI output problem</text><text x="424" y="283">Output discarded; result → Needs Review</text>
+<rect x="410" y="320" width="270" height="54" rx="8" fill="#F6ECD9" stroke="#B9822B"/><text x="424" y="342" font-size="13" font-weight="700" fill="#7A5416">Warning raised</text><text x="424" y="361">Duplicate, conflict or other version</text>
+<rect x="410" y="476" width="270" height="54" rx="8" fill="#F8E6DF" stroke="#A64B2F"/><text x="424" y="498" font-size="13" font-weight="700" fill="#A64B2F">Escalated</text><text x="424" y="517">Only a supervising attorney resolves it</text>
+</g>
+<g stroke="#A64B2F" stroke-width="1.5" stroke-dasharray="5 3">
+<line x1="350" y1="35" x2="408" y2="35" marker-end="url(#b2)"/>
+<line x1="350" y1="191" x2="408" y2="191" marker-end="url(#b2)"/>
+<line x1="350" y1="269" x2="408" y2="269" marker-end="url(#b2)"/>
+<line x1="350" y1="347" x2="408" y2="347" marker-end="url(#b2)"/>
+<line x1="350" y1="503" x2="408" y2="503" marker-end="url(#b2)"/>
+</g>
+<g font-size="11" fill="#55666A">
+<line x1="414" y1="573" x2="444" y2="573" stroke="#1D3B3A" stroke-width="1.6"/><text x="452" y="577">normal path</text>
+<line x1="414" y1="595" x2="444" y2="595" stroke="#A64B2F" stroke-width="1.5" stroke-dasharray="5 3"/><text x="452" y="599">exception or warning branch</text>
+</g>
+</svg>
+<figcaption><strong>Figure 2. End-to-end workflow.</strong> Neither Candidate Ready nor Needs Review is a confirmation. Only an authorized reviewer's action in step 6 produces Confirmed, Corrected, Rejected or Escalated. An unexpected error at any step is rolled back and becomes Processing Failed.</figcaption>
+</figure>
+
+### 4.3 Components (Assignment 2 mapping)
+
+| Assignment 2 component | Implementation | Notes |
+|---|---|---|
+| 1. Intake UI / API | `app.py` Upload page, `intake.py` | Checks type, size, emptiness and source type; strips folder paths from file names |
+| 2. Access Control | `auth.py` | PBKDF2 password login, three roles, matter-scoped visibility |
+| 3. Document Store | `intake.py` | Original written once (exclusive create), named by document ID |
+| 4. Metadata / Matter Repository | `db.py` | SQLite schema and triggers |
+| 5. Text Extraction | `extraction.py` | `pypdf` per page; TXT per paragraph |
+| 6. Candidate Retrieval | `pipeline.py`, `matching.py` | Only matters the user may access are considered |
+| 7. AI Matching Service | `matching.py` (rules), `ai_service.py` (stub) | Rule-based matcher; replaceable AI interface with output validation |
+| 8. Duplicate / Conflict Checker | `duplicates.py` | Checksum, reference/amount/date, text similarity |
+| 9. Review Workbench | `app.py` Review queue | Evidence, warnings, allowed actions, original download, extracted text, history |
+| 10. Decision / Audit Service | `review.py`, `audit.py` | Re-checks permission and transition rules before saving |
+| 11. Exception Queue | Review queue filter | Not a separate component (see Section 10) |
+
+### 4.4 Technology choices
+
+| Technology | Version tested | Reason |
+|---|---|---|
+| Python | 3.13.7 | Readable, with a useful standard library (`sqlite3`, `hashlib`) |
+| Streamlit | 1.67.0 | A working web interface from plain Python, with no separate front end |
+| SQLite | Python built-in | No server to install; triggers enforce the append-only rules |
+| pypdf | 7.1.1 | Pure-Python PDF text extraction by page |
+| pytest | 9.2.0 | Simple, widely used test framework |
+
+No cloud services, external APIs, API keys or extra frameworks are used.
+
+## 5. Requirement Analysis
+
+### 5.1 Scope
+
+**In scope:** the bounded workflow shown in Figure 2, for PDF and TXT documents and synthetic matters.
+
+**Out of scope** in Assignments 1 and 2, and still out of scope:
+
+- legal analysis and strategy
 - chronology generation
 - case valuation and negotiation
 - task management
 - full document management
 - integration with a real case-management system
 
-The prototype also deliberately excludes:
+**Also excluded from the prototype:**
 
-- any real AI provider or cloud service
+- a real AI provider or any cloud service
 - file types other than PDF and TXT
 - OCR
 - production deployment
 - real client data
 
-## 4. Functional and Nonfunctional Requirements
+### 5.2 Changes since Assignments 1 and 2
 
-The requirements baseline is the Assignment 2 version. Assignment 2 carried forward Assignment 1's FR-01 to FR-09 and NFR-01 to NFR-09, and added FR-10, NFR-10 and NFR-11.
+The requirements baseline is the Assignment 2 version. It carried forward Assignment 1's FR-01 to FR-09 and NFR-01 to NFR-09, and added FR-10, NFR-10 and NFR-11. Implementation produced these further updates:
 
-The status column uses three values:
+| Area | Assignments 1–2 | Final prototype |
+|---|---|---|
+| AI matching | AI-assisted matching planned | A deterministic rule-based matcher does the matching. The AI interface exists with a stub that returns no suggestions. |
+| Roles | Paralegal, attorney, records custodian | Paralegal, attorney and intake clerk. Matter access is set in the seed data instead of by a custodian. |
+| Escalation | A next step after review | A real **Escalated** status that only an attorney can resolve |
+| Duplicate scope | Open question: within one matter or across matters? | Compared with every document the uploading user may see, across matters |
+| Exception Queue | Separate component | A filter of the Review queue |
+
+### 5.3 Functional requirements
+
+The status values are:
 
 - **Implemented and tested:** the behavior exists in the code, and at least one automated test checks it.
-- **Partial:** only part of the requirement is met; the evidence column says what is missing.
-- **Met by design:** the requirement is satisfied by how the project is built, and no automated test checks it.
+- **Partial:** part of the requirement is met.
+- **Met by design:** satisfied by how the project is built, but no automated test checks it.
 
-### 4.1 Functional requirements
+<div class="req" markdown="1">
 
 | ID | Requirement (summary) | Status | Evidence |
 |---|---|---|---|
-| FR-01 | Register each document with a unique ID, source, timestamp, file type and initial status | Implemented and tested | `test_valid_upload_registers_metadata_and_preserves_original`; invalid uploads rejected with a clear message (4 cases) |
-| FR-02 | Propose a candidate matter from the extracted content and permitted matter metadata | Implemented and tested | `test_clear_match_produces_traceable_candidate`, similar-name and ambiguous tests. Uses the rule-based matcher; the AI service is a stub. |
+| FR-01 | Register each document with a unique ID, source, timestamp, file type and initial status | Implemented and tested | `test_valid_upload_registers_metadata_and_preserves_original`; four invalid-upload cases rejected |
+| FR-02 | Propose a candidate matter from the content and permitted matter metadata | Implemented and tested | Clear-match, similar-name and ambiguous tests (rule-based matcher; AI service is a stub) |
 | FR-03 | Give source references for each candidate | Implemented and tested | `test_every_candidate_has_a_source_reference`, `test_metadata_evidence_is_used_and_referenced` |
 | FR-04 | Flag likely duplicates, other versions and conflicts | Implemented and tested | Exact-duplicate, conflict, near-duplicate and unrelated-document tests |
-| FR-05 | Let an authorized reviewer confirm, correct or reject | Implemented and tested | Review tests; scripted UI check of the confirm action. Escalate was also implemented. |
-| FR-06 | Record the candidate, action, reviewer, timestamp and resulting status | Implemented and tested | `test_confirm_records_reviewer_from_session`, `test_correct_keeps_original_candidate_in_history` |
+| FR-05 | Let an authorized reviewer confirm, correct or reject | Implemented and tested | Review tests; Escalate was also implemented |
+| FR-06 | Record candidate, action, reviewer, time and resulting status | Implemented and tested | `test_confirm_records_reviewer_from_session`, `test_correct_keeps_original_candidate_in_history` |
 | FR-07 | Prevent an unreviewed candidate from being treated as confirmed | Implemented and tested | Statuses stay unconfirmed until a reviewer acts; a clerk calling the service directly is refused |
 | FR-08 | Preserve originals and possible duplicates; never auto-delete or merge | Implemented and tested | `test_exact_duplicate_is_flagged_and_both_files_preserved`, `test_flag_review_never_deletes_documents`, database triggers |
-| FR-09 | Restrict access to users authorized for the matter | Implemented and tested | `test_cross_matter_access_is_denied_and_logged`; scripted UI check |
+| FR-09 | Restrict access to users authorized for the matter | Implemented and tested | `test_cross_matter_access_is_denied_and_logged` |
 | FR-10 | Handle missing metadata, unreadable files, errors and low confidence without silent confirmation | Implemented and tested | Unreadable PDF, binary TXT, faulty AI output, unexpected error and low-confidence tests |
 
-### 4.2 Nonfunctional requirements
+</div>
+
+### 5.4 Nonfunctional requirements
+
+<div class="req nfr" markdown="1">
 
 | ID | Category | Status | Evidence and notes |
 |---|---|---|---|
-| NFR-01 | Privacy | Met by design | All data is synthetic. Matter-scoped access is tested under NFR-02. |
-| NFR-02 | Security | Implemented and tested | Login is required. Role and matter checks run in the service layer. Denied attempts are logged with user and time. |
-| NFR-03 | Source traceability | Implemented and tested | Every candidate and warning carries evidence that points to a segment, a metadata field or a linked document |
-| NFR-04 | Review status | Implemented and tested | All six required statuses exist, plus Received, Processing and Escalated. Status rules are tested; the coloured badges were checked visually only. |
-| NFR-05 | Readability | Partial | One review screen shows the candidate, evidence, warnings, status and actions, with no raw model output. **No usability walkthrough was done.** |
-| NFR-06 | Response time | Implemented and tested | 20-page synthetic PDF ready in about 0.10–0.13 s in the development runs (see 8.3). Rules and stub only. |
-| NFR-07 | AI operating conditions | Implemented and tested | Candidates are labelled. Low, ambiguous and unsupported results go to Needs Review. The threshold is configurable (0.60). |
-| NFR-08 | Retained human authority | Implemented and tested | No code path confirms, deletes or merges automatically. The database blocks document deletion. |
+| NFR-01 | Privacy | Met by design | All data is synthetic; matter-scoped access is tested under NFR-02 |
+| NFR-02 | Security | Implemented and tested | Login required; role and matter checks in the service layer; denials logged |
+| NFR-03 | Source traceability | Implemented and tested | Every candidate and warning points to a segment, metadata field or linked document |
+| NFR-04 | Review status | Implemented and tested | All six required statuses exist, plus Received, Processing and Escalated. Status colours were checked by eye only. |
+| NFR-05 | Readability | **Partial** | One review screen shows candidate, evidence, warnings, status and actions. **No usability walkthrough was done.** |
+| NFR-06 | Response time | Implemented and tested | 20-page synthetic PDF ready in about 0.1 s against a 2-minute target (rules and stub only) |
+| NFR-07 | AI operating conditions | Implemented and tested | Low, ambiguous and unsupported results go to Needs Review; threshold configurable (0.60) |
+| NFR-08 | Retained human authority | Implemented and tested | No code path confirms, deletes or merges automatically |
 | NFR-09 | Auditability | Implemented and tested | `test_history_survives_multiple_decisions`, `test_audit_and_decision_history_are_append_only` |
-| NFR-10 | Reliability / failure handling | Partial | Failures in extraction, the AI service, validation and unexpected errors are tested. **A seeded storage failure is not tested.** |
-| NFR-11 | Data integrity | Implemented and tested | Stable `DOC-` IDs. The database blocks changes to identity fields. Decisions reference the document ID. |
+| NFR-10 | Reliability / failure handling | **Partial** | Extraction, AI, validation and unexpected-error failures are tested. **A storage (disk-write) failure is not tested.** |
+| NFR-11 | Data integrity | Implemented and tested | Stable `DOC-` IDs; database blocks changes to identity fields |
 
-### 4.3 Representative scenarios
+</div>
 
-| Scenario | Sample file | Observed result |
-|---|---|---|
-| Clear match | `01_clear_match_reyes_records_request.txt` | Candidate Ready, matter MT-1001, score 1.00 |
-| A: Likely duplicate | `02_duplicate_reyes_er_bill.pdf` | Needs Review with an "Exact duplicate" warning; both files kept |
-| B: Possible wrong matter | any candidate | The reviewer uses **Correct**; the original candidate stays in the history |
-| C: Low confidence | `05_low_confidence_fax_cover.txt` | Needs Review: best score 0.10 is below the 0.60 threshold |
-| D: Conflicting documents | `03_conflicting_reyes_er_bill.txt` | Needs Review with "Possible conflict": same invoice number, different total |
-| E: Unreadable file | `06_scanned_image_only.pdf`, `07_corrupted_file.pdf` | Processing Failed, with a reason and a retry or manual-assignment path |
-| Similar client names | `04_ambiguous_two_clients.txt` | Needs Review: MT-1002 and MT-1004 tie at 0.60 |
-| Other version | `08_okafor_insurer_letter_revised.txt` | Needs Review with "Possible duplicate / other version" |
-| Matter scoping | `09_lindqvist_pt_note_followup.txt` | No candidate for Pat, who cannot access MT-1003; Candidate Ready for Riley |
+**Summary:**
 
-These results come from running the sample files through the application's services on a fresh test database (section 8.2).
+- All 10 functional requirements are implemented and tested.
+- Of the 11 nonfunctional requirements:
+    - 8 are implemented and tested.
+    - 1 is met by design (NFR-01).
+    - 2 are partial (NFR-05, NFR-10).
 
-## 5. System Models and Workflow
+## 6. Solution Design
 
-### 5.1 End-to-end workflow
+### 6.1 Matter matching
 
-```
- Upload (PDF/TXT + source type)
-        │  validate type, size and source; refuse if not logged in
-        ▼
- Register document ──► store original once (SHA-256)  ──► status: Received
-        │
-        ▼
- Extract text (per PDF page / per TXT paragraph) ──► failure? ──► Processing Failed
-        │                                                        (reason + retry / manual)
-        ▼
- Rule-based matcher over PERMITTED matters only  ┐
- AI interface (stub) — output validated          ├─► candidates + evidence
-        │                                        ┘
-        ▼
- Duplicate / conflict check vs. documents the user may see ──► warnings (never actions)
-        │
-        ▼
- Status decision ──► Candidate Ready  (clear, unambiguous, no warnings)
-                 └─► Needs Review     (low score, tie, warning, AI problem)
-        │
-        ▼
- Human review: Confirm │ Correct │ Reject (note) │ Escalate (note)
-        │
-        ▼
- Review decision + audit event (append-only) ──► Confirmed / Corrected / Rejected / Escalated
-```
+The matcher checks each **permitted** matter for five signals in the document text and metadata. Each signal found adds a fixed weight:
 
-### 5.2 Document status model (as implemented)
-
-| Status | Meaning | Allowed next steps |
-|---|---|---|
-| Received | File and source metadata registered | Processing |
-| Processing | Extraction and matching in progress | Candidate Ready, Needs Review, Processing Failed |
-| Candidate Ready | A clear suggestion exists; **not confirmed** | Confirm, Correct, Reject, Escalate |
-| Needs Review | Low score, tie, warning or AI problem | Confirm, Correct, Reject, Escalate, Retry |
-| Confirmed | A reviewer accepted the suggested matter | Correct (creates new history; old entries kept) |
-| Corrected | A reviewer assigned a different matter | Correct again |
-| Rejected | A reviewer rejected the suggestions (note required) | Correct (manual assignment), Escalate, Retry |
-| Escalated | Sent to a supervising attorney (note required) | Attorney only: Confirm, Correct, Reject |
-| Processing Failed | The file could not be processed | Retry, Correct (manual assignment), Escalate. **Cannot be confirmed.** |
-
-Compared with the Assignment 2 status model:
-
-- **Escalated** was added as a real status. Assignment 2 listed escalation only as a next step.
-- "Needs Manual Review" is covered by Needs Review or Processing Failed.
-- Each candidate and warning also has its own status. **Superseded** marks older candidates and warnings replaced by a retry; they are kept, not deleted.
-
-### 5.3 Data model (implemented tables)
-
-| Table | Purpose | Key fields and rules |
-|---|---|---|
-| `users` | Demo accounts | username, role, PBKDF2 password hash and salt |
-| `matters` | Synthetic matters | matter_id, client name, DOB, claim number, incident date |
-| `matter_access` | Which user may see which matter | user, matter_id |
-| `documents` | One row per upload | `DOC-` ID, filename, file type, source type and description, received time, submitter, SHA-256, status, reason, assigned matter, processing time. **Cannot be deleted; identity fields cannot change.** |
-| `extracted_segments` | Text by page or paragraph | segment_id, document_id, page or paragraph number, text |
-| `matter_candidates` | Suggestions | matter, rank, score, uncertainty label, reasons with evidence, matcher name and version, review status |
-| `duplicate_candidates` | Duplicate and conflict warnings | both document IDs, flag type, similarity, evidence, review status |
-| `review_decisions` | Human decisions | reviewer (from session), action, candidate or warning, corrected matter, note, resulting status, time. **Append-only.** |
-| `audit_events` | Everything else | actor, action, object, outcome, safe details, time. **Append-only.** |
-
-The database enforces the append-only and no-delete rules with SQLite triggers, so the rules hold even if application code tried to break them.
-
-### 5.4 Review interaction (sequence)
-
-1. The reviewer logs in. The session stores who they are and their role.
-2. The reviewer opens a document from the Review queue. The service re-checks access, logs the view, and returns a review bundle. The bundle contains:
-   - the status and reason
-   - the candidates and their evidence
-   - the warnings
-   - the extracted text
-   - the history
-   - the actions this user is allowed to take
-3. The reviewer chooses an action. Reject and Escalate require a note.
-4. The service checks the user's permission and the allowed status transition again before saving. It then writes the decision and an audit event in one transaction.
-
-## 6. Solution Architecture and Technology Choices
-
-### 6.1 Architecture
-
-Assignment 2 defined 11 logical components and allowed them to run as modules in one application. The prototype follows that approach: a Streamlit user interface sits on top of plain Python service modules, which use a SQLite database and a local folder of original files.
-
-```
-app.py  (Streamlit UI: login, Upload, Review queue, Audit log)
-   │  every call passes the authenticated session
-   ▼
-mattertrace/  intake · extraction · matching · ai_service · duplicates
-              pipeline (orchestration, status decision, retry)
-              review (decisions, transition rules) · auth · audit
-   ▼
-data/mattertrace.db (SQLite)          data/originals/ (stored original files)
-```
-
-| Assignment 2 component | Implementation | Notes |
-|---|---|---|
-| 1. Intake UI / API | `app.py` Upload page, `intake.py` | Checks type, size, emptiness and source type; strips folder paths from filenames |
-| 2. Access Control | `auth.py` | PBKDF2 login, three roles, matter-scoped visibility |
-| 3. Document Store | `intake.py` | Original written once (exclusive create) and named by document ID |
-| 4. Metadata / Matter Repository | `db.py` | SQLite schema and triggers |
-| 5. Text Extraction | `extraction.py` | `pypdf` per page; TXT per paragraph |
-| 6. Candidate Retrieval | `matching.py`, `pipeline.py` | Only matters the user may access are passed in |
-| 7. AI Matching Service | `matching.py` (rules), `ai_service.py` (stub) | Rule-based matcher; replaceable AI interface with a stub and output validation |
-| 8. Duplicate / Conflict Checker | `duplicates.py` | Checksum, reference/amount/date, text similarity |
-| 9. Review Workbench | `app.py` | Evidence, warnings, actions, original download, extracted text, history |
-| 10. Decision / Audit Service | `review.py`, `audit.py` | Re-checks permission and transition rules before saving |
-| 11. Exception Queue | Review queue filter | **Not a separate component** (see section 10) |
-
-### 6.2 Technology choices
-
-| Technology | Version tested | Why it was chosen |
-|---|---|---|
-| Python | 3.13.7 | Simple, readable, good standard library (`sqlite3`, `hashlib`) |
-| Streamlit | 1.67.0 | A working web interface from plain Python, with no separate front-end |
-| SQLite | Python built-in | No server to install; triggers enforce the append-only rules |
-| pypdf | 7.1.1 | Pure-Python PDF text extraction by page |
-| pytest | 9.2.0 | Simple, widely used test framework |
-
-The test environment was Windows 11 Home with Python 3.13.7. No cloud services, external APIs, API keys or extra frameworks are used, following the project rule against unnecessary complexity.
-
-### 6.3 Key design decisions
-
-**Matching score.** Each matter is checked for five signals, and each signal has a fixed weight:
+<div class="narrow" markdown="1">
 
 | Signal | Weight |
 |---|---|
@@ -361,78 +415,145 @@ The test environment was Windows 11 Home with Python 3.13.7. No cloud services, 
 | Client date of birth | 0.25 |
 | Incident date | 0.10 |
 
-- The score is the sum of the weights of the signals found, capped at 1.0. Up to three candidates are kept.
-- Uncertainty labels: High at 0.85 or above; Medium from the threshold up to 0.85; Low below the threshold.
+</div>
 
-**Status rule.** A result is **Candidate Ready** only if the best rule-based score is at or above the threshold (default 0.60) and none of the following applies:
+- **Score.** The sum of the weights found, capped at 1.0. Up to three candidates are kept, each with every passage that produced a signal.
+- **Uncertainty label.** High at 0.85 or above; Medium from the threshold up to 0.85; Low below the threshold.
+- **Status rule.** A result is **Candidate Ready** only if the best score is at or above the threshold (default 0.60) and none of the following applies:
+    - another matter scores within 0.15 of it
+    - there is a duplicate or conflict warning
+    - there is an AI-service problem
+    - the AI and the rules disagree on the best matter
 
-- another matter scores within 0.15 of the best
-- there is a duplicate or conflict warning
-- there is an AI-service problem
-- the AI and the rules disagree on the best matter
+    Otherwise it is **Needs Review**, with the reasons listed. Neither status is a confirmation.
 
-Otherwise the result is **Needs Review**, with the reasons listed. Neither status is a confirmation.
+Because the rules are fixed, the same document always gets the same result, and every score can be explained from the evidence shown.
 
-**Duplicate scope.** Assignment 1 left open whether duplicates should be checked only within one matter. The prototype compares a new document with every document the uploading user is allowed to see, across matters. Documents the user cannot see are never compared or revealed.
+### 6.2 Duplicate and conflict checks
 
-**AI output contract.** The interface expects this JSON structure:
+A new document is compared with every document the uploading user may see. Documents the user cannot see are never compared or revealed. Each result is a **warning** linked to the other document. Nothing is deleted, merged or replaced.
+
+| Warning | Rule |
+|---|---|
+| Exact duplicate | Identical SHA-256 checksum (byte-identical file) |
+| Possible conflict | Same reference number (such as an invoice number), but a different amount or date of service |
+| Possible duplicate / other version | Same reference number with no conflicting values, or word-trigram text overlap of 0.70 or more |
+
+### 6.3 AI service interface (stub)
+
+`ai_service.py` defines a replaceable interface and a `StubAIService` that returns no suggestions. A future provider would have to return this structure:
 
 ```
 {"candidates": [{"matter_id", "confidence", "evidence_segment_ids"}]}
 ```
 
-Suggestions are kept only if all of the following hold:
+Output is treated as untrusted. A suggestion is kept only if all three of these hold:
 
 - the structure is valid
-- the matter ID is one the user is allowed to see
-- the suggestion cites at least one real text segment of the document
+- the matter is one the user may access
+- it cites at least one real text segment of the document
 
-Model free text is never stored or shown.
+A timeout, malformed output, an invented matter or missing evidence sends the result to Needs Review, and the raw output is never stored or shown. The tests check this with fake AI services written for the tests.
 
-**Retry.** Retry is allowed from Processing Failed, Needs Review and Rejected. It keeps the same document ID and reuses the extracted text. Earlier unreviewed candidates and warnings are marked Superseded instead of being deleted.
+### 6.4 Document status model
 
-## 7. Implementation Details and Actual Features
+| Status | Meaning | Next steps allowed |
+|---|---|---|
+| Received | File and source registered | Processing |
+| Processing | Extraction and matching running | Candidate Ready, Needs Review, Processing Failed |
+| Candidate Ready | Clear suggestion; **not confirmed** | Confirm, Correct, Reject, Escalate |
+| Needs Review | Low score, tie, warning or AI problem | Confirm, Correct, Reject, Escalate, Retry |
+| Confirmed | Reviewer accepted the suggested matter | Correct (new history entry; old entries kept) |
+| Corrected | Reviewer assigned a different matter | Correct again |
+| Rejected | Reviewer rejected the suggestions (note required) | Correct (manual assignment), Escalate, Retry |
+| Escalated | Sent to a supervising attorney (note required) | Attorney only: Confirm, Correct, Reject |
+| Processing Failed | File could not be processed | Retry, Correct (manual assignment), Escalate. **Cannot be confirmed.** |
 
-### 7.1 Planned versus implemented
+### 6.5 Data model
+
+| Table | Purpose | Key rules |
+|---|---|---|
+| `users`, `matters`, `matter_access` | Demo accounts, synthetic matters, who may see which matter | Passwords stored as salted PBKDF2 hashes |
+| `documents` | One row per upload: `DOC-` ID, file name and type, source, time, submitter, SHA-256, status, assigned matter | **Cannot be deleted; identity fields cannot change** |
+| `extracted_segments` | Text by page or paragraph | Referenced by evidence |
+| `matter_candidates` | Suggestions with score, label, evidence, matcher name and version | Older ones marked Superseded on retry, never deleted |
+| `duplicate_candidates` | Duplicate and conflict warnings with evidence | Reviewed separately from the matter decision |
+| `review_decisions` | Reviewer (from the session), action, note, resulting status, time | **Append-only** |
+| `audit_events` | Every other action, including denied attempts | **Append-only** |
+
+### 6.6 Security, privacy and human oversight
+
+**Authentication and authorization.**
+
+- Every service call requires a session issued by `login()`.
+- Role and matter checks run in the service layer, and tests call the services directly as unauthorized users to prove it.
+- A missing document and a forbidden one return the same "not found or not authorized" message.
+
+**Logging.** Denied access attempts and failed logins are recorded with the user and the time.
+
+**Safe input and output.**
+
+- Uploads are checked for type, size and content.
+- Folder paths are stripped from file names, and originals are stored under generated IDs.
+- Users never see stack traces.
+
+**Privacy.** Only synthetic data is used. The `data/` folder is excluded from Git.
+
+**Human oversight.**
+
+- No code path confirms a matter association or deletes, merges or replaces a document.
+- Only paralegals and attorneys can review, and only attorneys can resolve escalations.
+- The reviewer's identity always comes from the session, never from form input.
+
+**All final matter-association decisions remain with authorized humans.**
+
+### 6.7 Retry
+
+Retry is allowed from Processing Failed, Needs Review and Rejected. It keeps the same document ID and reuses the extracted text. Earlier unreviewed candidates and warnings are marked Superseded and kept in the history.
+
+## 7. Implementation Process
+
+### 7.1 How the prototype was built
+
+1. **Baseline.** The requirements (FR-01 to FR-10, NFR-01 to NFR-11) and the 11-component architecture came from Assignments 1 and 2. They were kept as the specification.
+2. **Data layer first.** The SQLite schema and its triggers were written first, so that the append-only and no-delete rules held before any feature used them.
+3. **Service modules.** Each Assignment 2 component became a plain Python module (Section 4.3). Authorization and status rules were placed inside the services, not in the user interface.
+4. **User interface.** The Streamlit pages were built on top of the services and call only service functions.
+5. **Synthetic data.** The seed script creates four matters, four existing records and nine sample documents. Each sample is designed to trigger one scenario.
+6. **Automated tests.** Tests were written per requirement and per failure path, and errors they found were fixed until all 52 passed.
+7. **Manual testing.** The author ran the application in the browser and tested the main scenarios by hand (Section 8.3).
+8. **Documentation.** The README, CONTRIBUTING guide, license and this report were written to match the code.
+
+Generative AI tools were used during this process, as disclosed in Section 11.
+
+### 7.2 Planned versus implemented
 
 | Planned feature (Assignments 1–2) | Final prototype |
 |---|---|
-| Upload with source metadata | **Implemented.** PDF and TXT, up to 10 MB, seven source types, optional description |
+| Upload with source metadata | **Implemented.** PDF and TXT up to 10 MB, seven source types, optional description |
 | Preserve originals with a stable ID | **Implemented.** `DOC-` + 12 hex characters, SHA-256 checksum, written once |
 | Text extraction with page references | **Implemented.** PDF per page; TXT per paragraph |
-| AI-assisted matter matching | **Partly implemented.** A deterministic rule-based matcher does the matching. The AI interface, its validation and its error handling exist, but the only AI implementation is a **stub that returns no suggestions**. No real provider is connected. |
-| Model name and version recorded | **Implemented.** Stored with each candidate, e.g. `rules` 1.0 or `ai:stub` |
-| Duplicate / conflict detection | **Implemented.** Exact, conflict and near-duplicate warnings with evidence |
-| Review: confirm, correct, reject, escalate | **Implemented.** Warnings can also be confirmed, dismissed or escalated |
+| AI-assisted matter matching | **Partly implemented.** Rule-based matcher; the AI interface, validation and error handling exist, but the only AI implementation is a **stub** |
+| Model name and version recorded | **Implemented.** Stored with each candidate (for example `rules` 1.0) |
+| Duplicate / conflict detection | **Implemented.** Exact, conflict and other-version warnings with evidence |
+| Review: confirm, correct, reject, escalate | **Implemented.** Warnings can also be confirmed, dismissed or escalated. |
 | Escalated item returns to the paralegal | **Not implemented.** The attorney resolves escalations directly. |
-| Separate Exception Queue | **Not implemented as a component.** Shown through the Review queue filter |
-| Source preview | **Partly implemented.** Two-step download of the original and the full extracted text; no inline PDF viewer |
+| Separate Exception Queue | **Not implemented as a component.** Shown through a Review queue filter |
+| Source preview | **Partly implemented.** Original-file download and full extracted text; no inline PDF viewer |
 | Encryption at rest | **Not implemented** |
 | OCR for scanned documents | **Not implemented.** Scanned PDFs fail clearly and go to manual assignment. |
-| Records custodian role | **Not implemented.** Matter access is seeded in the database. |
-| Append-only audit history | **Implemented,** and enforced in both the application and the database |
+| Append-only audit history | **Implemented** in both the application and the database |
 
-### 7.2 User interface
+### 7.3 User interface
 
-The Streamlit app has four pages.
+| Page | Who | What it shows |
+|---|---|---|
+| Login | Everyone | Username and password, plus a panel listing the demo accounts |
+| Upload | All roles | File, source type and description. The resulting status is shown after analysis. |
+| Review queue | Paralegals, attorney (clerk: view only) | Documents the user may see. Opening one shows the status badge, a "candidates only" banner, metadata, original download, candidates with evidence, warnings with their own actions, the allowed decision actions, retry, extracted text and history. |
+| Audit log | Attorney only | The full audit history. The service refuses this page for other users. |
 
-1. **Login.** Takes a username and password. A demo-accounts panel lists the synthetic users.
-2. **Upload.** Takes the file, source type and description, then shows the resulting status. Files are not filtered by type in the browser, so the server-side rejection message is visible.
-3. **Review queue.** A table of the documents the user may see, with an "include completed documents" option and an "open by document ID" box. Opening a document shows:
-   - a status badge, and a banner stating that results are candidates only
-   - the document metadata
-   - a two-step download of the original
-   - candidate matters with their score, uncertainty label and every evidence passage (page or paragraph, matched text, excerpt)
-   - duplicate and conflict warnings, with a link to the related document and their own actions
-   - the decision form, offering only the actions this user is allowed to take
-   - a retry button where retry is allowed
-   - the extracted text
-   - the decision and audit history for the document
-4. **Audit log.** Attorney only. The service refuses this page for other users.
-
-### 7.3 Synthetic data and demo accounts
-
-The seed script creates four synthetic matters:
+### 7.4 Synthetic data
 
 | Matter | Client |
 |---|---|
@@ -441,66 +562,83 @@ The seed script creates four synthetic matters:
 | MT-1003 | Erik Lindqvist |
 | MT-1004 | Daniela Reyes (deliberately similar to MT-1001) |
 
-It also creates four existing records for the duplicate checks to compare against, and the nine sample files listed in section 4.3. All names, dates, claim numbers and amounts are invented.
+The seed also creates four existing documents for the duplicate checks to compare against. All names, dates, claim numbers and amounts are invented.
 
-| User | Role | Matters | Permissions |
-|---|---|---|---|
-| `pat` | Paralegal | MT-1001, MT-1002, MT-1004 | Upload, review |
-| `riley` | Paralegal | MT-1003 | Upload, review |
-| `avery` | Supervising attorney | All | Upload, review, resolve escalations, full audit log |
-| `casey` | Intake clerk | All | Upload only |
+### 7.5 Configuration
 
-All demo accounts share the password `demo123`. These credentials exist only for synthetic demonstration data.
+Dependency versions are pinned in `requirements.txt` (Streamlit 1.67.0, pypdf 7.1.1, pytest 9.2.0). `pytest.ini` sets the test folder. `mattertrace/config.py` holds the defaults, and these environment variables can override them:
 
-## 8. Testing and Validation
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `MATTERTRACE_CONFIDENCE_THRESHOLD` | `0.60` | Minimum score for a Candidate Ready result |
+| `MATTERTRACE_DATA_DIR` | `./data` | Where the database and original files are stored |
+| `MATTERTRACE_AI_SERVICE` | `stub` | `stub` or `none`. No real AI provider is available. |
+
+## 8. Validation Evidence
+
+Three kinds of evidence are reported separately:
+
+- **automated tests (8.1)**
+- **scripted checks run during development (8.2)**
+- **manual tests performed by the author in the browser (8.3)**
 
 ### 8.1 Automated tests
 
-The automated suite has **52 pytest tests in five files**. Each test uses its own temporary database and folder. The final run in the documented environment ended with **`52 passed in 32.20s`**.
+The suite has **52 pytest tests in five files**, and **all 52 pass**. Each test uses its own temporary database and folder, so tests never touch `data/`.
 
-| File | Tests | What it checks |
+<div class="tests" markdown="1">
+
+| Test file | Tests | What it checks |
 |---|---|---|
-| `test_intake.py` | 9 | Valid upload and metadata; four invalid uploads (wrong type, empty file, missing source, unknown source) rejected and logged; filename path stripping; identity fields cannot be changed or deleted; bad login logged; unauthenticated upload refused |
-| `test_matching.py` | 10 | Clear match with evidence; every candidate has a source reference; metadata evidence; similar names; ambiguous and low-confidence documents; threshold boundary; configurable threshold; matter scoping; document text containing instructions does not change behavior |
-| `test_duplicates.py` | 6 | Exact duplicate with both files kept; conflict with reason; revised letter flagged; unrelated document not flagged; no comparison with unauthorized documents; flag review deletes nothing |
-| `test_review.py` | 13 | Reviewer identity taken from the session; correction keeps history; multiple decisions; notes required; escalation reserved for attorneys; intake clerk refused even when calling the service directly; cross-matter denial logged; correction to an unpermitted matter refused; invalid requests; failed document can only be assigned manually; warning review rules; append-only history; audit log for attorneys only |
-| `test_failures.py` | 14 | Scanned and corrupted PDFs; binary TXT; failed document routed to attorney; AI timeout, malformed output, invented ID, unauthorized matter and untraceable evidence (all sent to review, nothing stored); valid AI suggestion stored with traceable evidence; retry keeps the same document and its history; no retry after confirmation; unexpected error rolled back without leaking internals; 20-page PDF timing |
+| `test_intake.py` | 9 | Valid upload and metadata; four invalid uploads rejected and logged; file-name path stripping; identity fields cannot change; bad login logged; unauthenticated upload refused |
+| `test_matching.py` | 10 | Clear match with evidence; every candidate has a source reference; similar names; ambiguous and low-confidence documents; threshold boundary and configuration; matter scoping; instructions inside a document do not change behavior |
+| `test_duplicates.py` | 6 | Exact duplicate with both files kept; conflict with reason; revised letter flagged; unrelated document not flagged; no comparison with unauthorized documents; warning review deletes nothing |
+| `test_review.py` | 13 | Reviewer identity from the session; correction keeps history; notes required; escalation reserved for attorneys; clerk refused even through the service; cross-matter denial logged; append-only history; audit log for attorneys only |
+| `test_failures.py` | 14 | Scanned and corrupted PDFs; binary TXT; five kinds of bad AI output sent to review; valid AI suggestion stored with evidence; retry keeps history; unexpected error rolled back; 20-page PDF timing |
+| **Total** | **52** | |
 
-The AI-related tests use **fake AI services written for the tests**. They show that the validation and error handling work. They do not show how accurate any real AI model would be.
+</div>
 
-Appendix A lists every test by name.
+**Recorded runs:**
 
-### 8.2 Manual and scripted checks
-
-The author ran three manual tests in the browser as user `pat`, between 21 and 23 November 2026. The app's own database and audit log confirm each result below.
-
-| Check | Who / how | Result (confirmed in the audit log) |
+| Date | Environment | Result |
 |---|---|---|
-| File 01: clear-match intake (`01_clear_match_reyes_records_request.txt`) | Author, in the browser | The document produced candidate MT-1001 (score 1.00, High) with status Candidate Ready. The author then **confirmed** it manually, and the status became Confirmed. |
-| File 02: duplicate Reyes ER bill (`02_duplicate_reyes_er_bill.pdf`) | Author, in the browser | The system raised an **Exact duplicate** warning against the seeded bill (same SHA-256 checksum), and the status became Needs Review. Both files are still stored. |
-| File 03: conflicting Reyes ER bill (`03_conflicting_reyes_er_bill.txt`) | Author, in the browser | The system raised a **Possible conflict** warning: same invoice number (INV-44817), but $2,890.00 against $2,340.00 in the existing bill. The status became Needs Review, and all files are still stored. |
-| All nine sample files through the application services | Development script on a fresh temporary database | Results matched the expected outcomes in section 4.3 |
-| Scripted UI checks with Streamlit's `AppTest` | Development script | A confirm action stored Confirmed and MT-1001; Pat opening Riley's document showed "Access denied"; the attorney audit log displayed |
-| Server start | `streamlit run app.py` and its health check | The server started and the health check returned "ok" |
+| November 2026 (final development run) | Windows 11 Home, Python 3.13.7, pytest 9.2.0 | `52 passed in 32.20s` |
+| 6 December 2026 | Fresh clone of the GitHub repository, new virtual environment | `52 passed` |
 
-For files 02 and 03, the author used **Escalate** on the matter association, with a note asking a supervising attorney to review. No attorney has resolved either escalation, and no one has confirmed or dismissed the duplicate and conflict warnings themselves. Their final disposition is therefore **not** part of the manual test results.
+To reproduce, run `.\.venv\Scripts\python.exe -m pytest -v`. Appendix A lists every test.
 
-In both the manual test and the nine-sample run, file 03 also raised a second "possible conflict" warning, against file 02, because file 02 had been uploaded earlier. This is expected, because duplicate checks include the user's own earlier uploads.
+The AI-related tests use **fake AI services written for the tests**. They show that validation and error handling work, not how accurate a real AI model would be.
 
-**Not tested.** Streamlit's test harness cannot drive the browser file-upload widget, so that widget is not covered by automated tests. Upload logic is tested at the service level and was exercised manually in the browser.
+### 8.2 Scripted checks during development
 
-### 8.3 Performance (NFR-06)
-
-The test `test_twenty_page_pdf_is_ready_for_review_within_two_minutes` builds a 20-page synthetic PDF, runs the full pipeline and checks that the document reaches Candidate Ready.
-
-| Run | Elapsed (test) | Pipeline time recorded |
+| Check | Method | Result |
 |---|---|---|
-| Earlier development run | 0.13 s | 117 ms |
-| Final run | 0.10 s | 91 ms |
+| All nine sample documents | Development script through the application services, on a fresh temporary database | Every result matched the expected outcome in Section 9.4 |
+| User interface actions | Scripted checks with Streamlit's `AppTest` | A confirm action stored Confirmed and MT-1001. Pat opening Riley's document showed "Access denied". The attorney's audit log displayed. |
+| Server start | `streamlit run app.py` and the server health check | The server started and the health check returned "ok" |
 
-Both runs are far below the 2-minute target. The pipeline used only the rule-based matcher and the stub. A real AI provider or OCR would add time, and that has not been measured.
+### 8.3 Manual tests by the author
 
-### 8.4 What the tests do not prove
+The author tested three scenarios in the browser as user `pat`, between 21 and 23 November 2026. Each result below was checked against the application's own database and audit log.
+
+| Sample file | What happened | Final state |
+|---|---|---|
+| `01_clear_match_reyes_records_request.txt` (clear match) | Candidate MT-1001, score 1.00, High, status Candidate Ready. The author **manually confirmed** it. | **Confirmed** to MT-1001 |
+| `02_duplicate_reyes_er_bill.pdf` (duplicate bill) | **Exact duplicate** warning against the existing ER bill (same SHA-256 checksum); status Needs Review. The author **escalated** it with a note for attorney review. | **Escalated, unresolved** |
+| `03_conflicting_reyes_er_bill.txt` (conflicting bill) | **Possible conflict** warning: same invoice number INV-44817, but $2,890.00 against $2,340.00 in the existing bill; status Needs Review. The author **escalated** it with a note for attorney review. | **Escalated, unresolved** |
+
+No attorney has resolved either escalation, and no one has confirmed or dismissed the duplicate and conflict warnings themselves. Their final disposition is **not** part of these results. In all three cases, every file remains stored.
+
+File 03 also raised a second conflict warning, against file 02, because file 02 had been uploaded earlier. This is expected, because duplicate checks include the user's own earlier uploads.
+
+The browser file-upload widget is **not** covered by automated tests, because Streamlit's test harness cannot drive it. It was exercised only in these manual tests. The upload logic itself is tested at the service level.
+
+### 8.4 Performance
+
+`test_twenty_page_pdf_is_ready_for_review_within_two_minutes` runs a 20-page synthetic PDF through the full pipeline. It was ready for review in about **0.10 s** (91 ms of pipeline time) in the final run, far below the 2-minute target. This covers the rule-based matcher and the stub only. A real AI provider or OCR would add time that has not been measured.
+
+### 8.5 What the evidence does not show
 
 The tests use synthetic documents written to exercise specific rules. They show that the prototype behaves as designed. They do **not** show:
 
@@ -508,106 +646,115 @@ The tests use synthetic documents written to exercise specific rules. They show 
 - how often it would produce false matches or miss duplicates in practice
 - whether real paralegals would find the review screen clear
 
-## 9. Security, Privacy, Source Traceability, and Human Oversight
+## 9. How Does the System Work?
 
-### 9.1 Security
+### 9.1 Bounded end-to-end capability
 
-- **Authentication.** Every service function requires an authenticated session issued by `login()`. Passwords are stored as PBKDF2 hashes with a salt.
-- **Authorization in the service layer.** Role permissions and matter access are checked inside the services, not just by hiding buttons. The tests call the services directly as an unauthorized user to prove this.
-- **No existence leaks.** A missing document and a forbidden document return the same "not found or not authorized" message.
-- **Logged denials.** Denied access attempts and failed logins are recorded with user and time.
-- **Safe uploads.** Uploads are checked for type, size and content. Filenames are stripped of folder paths, and originals are stored under generated IDs.
-- **Safe error messages.** Error messages shown to users give only the error type, never internal details or stack traces.
+A logged-in user uploads a PDF or TXT document with its source. MatterTrace then:
 
-### 9.2 Privacy
+1. registers the document and keeps the original unchanged
+2. extracts its text
+3. suggests up to three matters the user is allowed to see, each with the passages that support it
+4. warns about duplicates and conflicts
+5. places the document in the Review queue
 
-- Only synthetic data is used.
-- Users see only documents and candidates for matters they are allowed to access.
-- Duplicate checks never compare against, or reveal, documents the user cannot see.
-- The AI interface receives only the text segments and the permitted matter context it needs.
-- `data/`, which holds the database and stored uploads, is excluded from Git by `.gitignore`.
+An authorized reviewer decides the outcome, and the decision is written to an append-only history. The system never makes the decision itself.
 
-### 9.3 Source traceability
+### 9.2 Normal path
 
-Every candidate shows each signal it found, together with:
+1. Pat logs in and uploads `01_clear_match_reyes_records_request.txt` with source type "Client upload".
+2. The document gets an ID such as `DOC-…`, its checksum is recorded, and the original is stored.
+3. The text is split into paragraphs. The matcher finds four MT-1001 signals: the client name, date of birth and claim number (paragraph 2) and the incident date (paragraph 3). Their weights add up to 1.20, which is capped at 1.00.
+4. No other matter comes close, and there are no warnings, so the status is **Candidate Ready**. The screen states that this is a candidate only.
+5. Pat opens the document in the Review queue. Pat sees the score (1.00, High), each evidence passage with its paragraph number, the original file and the extracted text.
+6. Pat chooses **Confirm**. The status becomes **Confirmed**, the matter is assigned, and the decision appears in the document's history with Pat's name and the time.
 
-- where it was found: the page, the paragraph, or a metadata field such as the filename or source description
-- the matched text
-- a short excerpt
+### 9.3 Exception paths
 
-Every duplicate or conflict warning links to the other document and explains why it was raised, for example the shared reference number, the different amounts, or the percentage of text overlap. AI suggestions are kept only if they cite real segments of the document.
+| Situation | What the system does | What the user can do |
+|---|---|---|
+| Wrong file type, empty file, file over 10 MB, or no source type | Rejects the upload with a clear message, logs the attempt, stores nothing | Upload a valid file |
+| Not logged in, or document belongs to another user's matter | Refuses the action with "not found or not authorized" and logs the attempt | Nothing; access is limited by matter |
+| Scanned PDF with no text, corrupted PDF, or binary data in a TXT file | **Processing Failed** with a reason; the original is kept | Retry, assign the matter manually, or escalate. Cannot be confirmed. |
+| Best score below 0.60 | **Needs Review**, labelled Low | Correct (choose the matter), reject or escalate |
+| Two matters score within 0.15 of each other | **Needs Review**, both candidates shown | Choose the right one with Correct |
+| Exact duplicate, conflict or other version | **Needs Review** with a warning linked to the other document; both kept | Confirm, dismiss (note required) or escalate the warning |
+| AI service timeout, malformed output, invented or unauthorized matter, no evidence | AI output discarded; **Needs Review** with the reason | Review the rule-based result |
+| Unexpected error during processing | Changes rolled back; **Processing Failed** with the error type only | Retry |
+| Reviewer is unsure | **Escalate** with a required note | Only the supervising attorney can then confirm, correct or reject |
+| Intake clerk tries to review | No review actions shown; the service refuses even a direct call | None; clerks can only upload |
 
-### 9.4 Human oversight
+### 9.4 Grader walkthrough with the sample documents
 
-- No code path confirms a matter association, or deletes, merges or replaces a document.
-- Candidate Ready means "ready for human review". The interface says plainly that results are candidates only.
-- Duplicate and conflict results are warnings only, and both documents always remain available.
-- Only paralegals and attorneys can confirm, correct, reject or escalate. Only attorneys can resolve escalated items.
-- Every decision records the reviewer's identity from the session, never from the request.
-- **All final matter-association decisions remain with authorized humans.**
+Start from a clean database. Run `.\.venv\Scripts\python.exe -m mattertrace.seed --reset`, then start the app (Section 2.1). Log in as **`pat`** / `demo123` and upload each file from `sample_docs/` on the **Upload** page, choosing any source type. Then open it from the **Review queue**.
 
-## 10. Known Limitations and Future Improvements
+<div class="walk" markdown="1">
+
+| # | Sample file | Expected result |
+|---|---|---|
+| 1 | `01_clear_match_reyes_records_request.txt` | Candidate Ready, MT-1001, High, with evidence passages. Try **Confirm**. |
+| 2 | `02_duplicate_reyes_er_bill.pdf` | Needs Review with an "Exact duplicate" warning linked to the existing bill |
+| 3 | `03_conflicting_reyes_er_bill.txt` | Needs Review with a "Possible conflict" warning: same invoice, different total |
+| 4 | `04_ambiguous_two_clients.txt` | Needs Review: MT-1002 and MT-1004 tie at 0.60 |
+| 5 | `05_low_confidence_fax_cover.txt` | Needs Review: best score 0.10 is below the 0.60 threshold |
+| 6 | `06_scanned_image_only.pdf` | Processing Failed (no text layer), with retry and manual-assignment options |
+| 7 | `07_corrupted_file.pdf` | Processing Failed (damaged file), with retry and manual-assignment options |
+| 8 | `08_okafor_insurer_letter_revised.txt` | Needs Review with a "Possible duplicate / other version" warning |
+| 9 | `09_lindqvist_pt_note_followup.txt` | No candidate for Pat, who cannot access MT-1003. Uploaded by `riley`, it gives MT-1003. |
+
+</div>
+
+Then try the role checks:
+
+- **Correct a match.** As `pat`, open a document and choose **Correct**. The original suggestion stays in the history.
+- **Escalation.** As `pat`, escalate a document with a note. Log in as `avery` to resolve it, and open the **Audit log** page.
+- **Access control.** As `riley`, enter one of Pat's document IDs in "open by document ID". Access is denied and the attempt is logged.
+- **Role limits.** As `casey`, upload a file. No review actions are offered.
+
+## 10. Limitations and Future Improvements
 
 | Limitation | Effect | Possible improvement |
 |---|---|---|
-| Rule-based matcher only | Matches only exact identifiers, names and dates (case and separators ignored). Misspellings, nicknames and documents without identifiers are not matched. The weights are not tuned on real data. | Tune the weights with real stakeholder data. Add fuzzy name matching. |
-| No real AI provider | The AI interface is a stub; no AI suggestions are produced. | Connect a provider behind the existing interface and validation, with approved data only, and measure its accuracy and response time. |
-| No OCR | Scanned PDFs fail and must be assigned manually. | Add an OCR step, with clear quality warnings. |
-| PDF and TXT only | Other formats (DOCX, images, email files) are rejected. | Add formats one at a time, with tests. |
-| No encryption at rest | The database and originals in `data/` are readable on disk. | Encrypt the database and stored files. |
-| No session timeout or lockout; shared demo password | Not suitable for real users. | Add individual accounts, timeouts, lockout and HTTPS. |
-| No separate Exception Queue | Failures and reviews appear in the Review queue filter. | Add a dedicated queue with assignment and ageing. |
-| No return-to-paralegal escalation step | Attorneys resolve escalations directly. | Add an "Escalation answered" step back to the paralegal. |
-| Browser upload widget not covered by automated UI tests | Only manual coverage for that one widget. | Add a browser-based end-to-end test. |
-| Storage failure not tested (NFR-10) | Disk-write failures are not demonstrated. | Add a test that simulates a write failure. |
-| No usability walkthrough (NFR-05) | Readability is not validated with users. | Run a walkthrough with classmates or real paralegals. |
-| No stakeholder validation | The problem and matching rules are unverified. | Interview practicing paralegals and attorneys. |
-| Local, single-machine prototype | Not deployed, and not built as a shared multi-user server. | Use a server database and proper hosting before any real use. |
+| Rule-based matcher only | Matches exact identifiers, names and dates only (ignoring case and separators); weights not tuned on real data | Tune weights with real data; add fuzzy name matching |
+| No real AI provider | The AI interface is a stub; no AI suggestions are produced | Connect a provider behind the existing interface and validation, then measure accuracy and speed |
+| No OCR; PDF and TXT only | Scanned PDFs need manual assignment; other formats are rejected | Add OCR with quality warnings; add formats one at a time with tests |
+| No encryption at rest | The database and originals in `data/` are readable on disk | Encrypt the database and stored files |
+| Shared demo password; no session timeout or lockout | Not suitable for real users | Individual accounts, timeouts, lockout and HTTPS |
+| No separate Exception Queue; no return-to-paralegal escalation step | Failures appear in the Review queue; attorneys resolve escalations directly | Dedicated queue with assignment; an "escalation answered" step |
+| Gaps in testing | Upload widget tested only manually; storage failure (NFR-10) not tested; no usability walkthrough (NFR-05) | Browser end-to-end test; simulated write failure; walkthrough with users |
+| No stakeholder validation | The problem and matching rules are unverified | Interview practicing paralegals and attorneys |
+| Local single-machine prototype | Not deployed; not built as a shared multi-user server | Server database and proper hosting before any real use |
 
 ## 11. Generative AI Usage Disclosure
 
 Two generative AI tools were used in this project, for different purposes.
 
-- **ChatGPT (OpenAI).** Used by the author to:
-  - plan the project
-  - understand the requirements
-  - prepare the prompts given to Claude
-  - review results
+| Tool | How it was used |
+|---|---|
+| ChatGPT (OpenAI) | The author used it to plan the project, understand the requirements, prepare the prompts given to Claude and review results. It also helped draft and organize the Assignment 1 and Assignment 2 reports, as disclosed in those reports. |
+| Claude (Anthropic), through Claude Code | Generated and modified the application code, the automated tests and synthetic sample documents, the documentation (README, `CONTRIBUTING.md`) and this report. It also ran the automated tests and fixed the errors they revealed. |
 
-  ChatGPT also helped draft and organize the Assignment 1 and Assignment 2 reports, as disclosed in those reports.
-- **Claude (Anthropic), through Claude Code.** Used to generate and modify:
-  - the application code
-  - the automated tests and the synthetic sample documents
-  - the documentation (README, `CONTRIBUTING.md`)
-  - this report
-
-  Claude also ran the automated tests and fixed the errors they revealed.
-- **Author's role.** The author ran the application personally, reviewed its behavior, and performed the manual tests described in section 8.2.
-- **Inputs.** The project requirements, design decisions and constraints came from the Assignment 1 and 2 reports and from the author's instructions.
+- **Author's role.** The author ran the application personally, reviewed its behavior and performed the manual tests in Section 8.3.
+- **Inputs.** The requirements, design decisions and constraints came from the Assignment 1 and 2 reports and from the author's instructions.
 - **Data.** Only synthetic data was used in prompts, code and test fixtures. No confidential client, patient or firm information was given to any AI tool.
-- **Controls.** The prototype's safety controls are written as explicit application and database logic, not delegated to an AI model. These controls cover authentication, authorization, status transitions, deletion restrictions and audit recording.
-- **Evidence.** Claims in this report are based on the code and on the test output produced during development. The author is responsible for reviewing the code and this report before submission, and for disclosing AI assistance according to the instructor's policy.
+- **Controls.** The prototype's safety controls are explicit application and database logic, not delegated to an AI model. They cover authentication, authorization, status transitions, deletion restrictions and audit recording.
+- **Responsibility.** Claims in this report are based on the code and on test output. The author is responsible for reviewing the code and this report before submission.
 
 ## 12. Conclusion
 
-MatterTrace delivers the complete review loop planned in Assignments 1 and 2:
+MatterTrace delivers the bounded review loop planned in Assignments 1 and 2: an incoming document becomes a candidate matter with evidence and is checked for duplicates and conflicts. A human then reviews it, and the confirmed, corrected, rejected or escalated result is recorded in an append-only history.
 
-**incoming document → candidate matter with evidence → duplicate/conflict check → human review → confirmed, corrected, rejected or escalated result → append-only audit history**
+All ten functional requirements are implemented and covered by 52 passing automated tests, and the author tested three main scenarios manually in the browser. The design keeps the system in a supporting role:
 
-All ten functional requirements and most nonfunctional requirements are implemented and covered by a suite of 52 passing automated tests.
-
-The prototype deliberately keeps the system in a supporting role:
-
-- Matching is deterministic and explainable.
-- The AI interface exists but is only a stub.
+- Matching is deterministic and explainable, and the AI interface is only a stub.
 - Duplicates and conflicts are warnings, never actions.
-- Every final matter-association decision is made by an authorized human and recorded.
+- Every final decision is made by an authorized human and recorded.
 
-The prototype is a local classroom prototype using synthetic data, not production-ready legal software. The most important next steps are:
+MatterTrace is a local classroom prototype using synthetic data, not production-ready legal software. The most important next steps are:
 
 1. validate the problem and the matching rules with real paralegals and attorneys
-2. carry out a usability walkthrough
-3. only then consider connecting a real AI provider, adding OCR and adding the security controls (encryption, session management) that real client data would require
+2. run a usability walkthrough
+3. only then consider a real AI provider, OCR, and the security controls that real client data would require
 
 ## 13. References
 
@@ -625,7 +772,7 @@ The prototype is a local classroom prototype using synthetic data, not productio
 
 ## Appendix A. Automated Test Inventory
 
-Final run: Windows 11 Home, Python 3.13.7, pytest 9.2.0. Result: **52 passed in 32.20s**.
+Final development run: Windows 11 Home, Python 3.13.7, pytest 9.2.0. Result: **52 passed in 32.20s**.
 
 | # | Test | Result |
 |---|---|---|
